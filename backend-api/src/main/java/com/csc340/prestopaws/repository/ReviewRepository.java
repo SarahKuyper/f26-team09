@@ -8,6 +8,10 @@ import java.util.List;
 
 public interface ReviewRepository extends JpaRepository<Review, Long> {
 
+    List<Review> findByItemId(Long itemId);
+
+    List<Review> findByProviderId(Long providerId);
+
     List<Review> findByItem_Provider_IdOrderByIdDesc(Long providerId);
 
     @Query("SELECT r FROM Review r WHERE r.item.provider.id = :providerId ORDER BY r.id DESC")

@@ -1,6 +1,9 @@
 package com.csc340.prestopaws.controller;
 
 import com.csc340.prestopaws.entity.Provider;
+import com.csc340.prestopaws.entity.Review;
+import com.csc340.prestopaws.repository.OrderRepository;
+import com.csc340.prestopaws.repository.ReviewRepository;
 import com.csc340.prestopaws.service.ProviderService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
@@ -9,14 +12,21 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List; // <-- Make sure this import is here!
+
 @Controller
 @RequestMapping("/providers")
 public class ProviderMvcController {
 
     private final ProviderService providerService;
+    private final OrderRepository orderRepository;
+    private final ReviewRepository reviewRepository;
 
-    public ProviderMvcController(ProviderService providerService) {
+    public ProviderMvcController(ProviderService providerService, OrderRepository orderRepository,
+            ReviewRepository reviewRepository) {
         this.providerService = providerService;
+        this.orderRepository = orderRepository;
+        this.reviewRepository = reviewRepository;
     }
 
     @GetMapping("/new")
@@ -38,10 +48,22 @@ public class ProviderMvcController {
         return "redirect:/providers/" + saved.getId();
     }
 
+    // MERGED METHOD: This now handles the profile and the statistics
     @GetMapping("/{id}")
-    public String profile(@PathVariable Long id, Model model) {
+    public String viewProfile(@PathVariable Long id, Model model) {
         try {
-            model.addAttribute("provider", providerService.getProviderById(id));
+            // 1. Fetch the provider
+            Provider provider = providerService.getProviderById(id);
+            model.addAttribute("provider", provider);
+
+            // 2. Fetch the statistics
+            List<Object[]> salesStats = orderRepository.findSalesStatsByProviderId(id);
+            List<Review> recentReviews = reviewRepository.findRecentReviewsByProviderId(id);
+
+            // 3. Add them to the model
+            model.addAttribute("salesStats", salesStats);
+            model.addAttribute("recentReviews", recentReviews);
+
             return "provider/profile";
         } catch (ResponseStatusException e) {
             model.addAttribute("message", "No provider with id " + id);
@@ -100,5 +122,22 @@ public class ProviderMvcController {
             System.err.println("Delete provider " + id + " failed: " + e.getReason());
         }
         return "redirect:/";
+    }
+
+    @GetMapping("/{id}/reviews")
+    public String viewReviews(@PathVariable Long id, Model model) {
+        try {
+            Provider provider = providerService.getProviderById(id);
+            model.addAttribute("provider", provider);
+
+            // Fetch just the reviews for this page
+            List<Review> recentReviews = reviewRepository.findRecentReviewsByProviderId(id);
+            model.addAttribute("recentReviews", recentReviews);
+
+            return "provider/reviews";
+        } catch (ResponseStatusException e) {
+            model.addAttribute("message", "No provider with id " + id);
+            return "error";
+        }
     }
 }
