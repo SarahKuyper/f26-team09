@@ -52,7 +52,8 @@
 
             <!-- Recent Reviews Card -->
             <div class="card-column">
-                <a href="#" style="text-decoration: none; color: inherit;">
+                <!-- Change this href -->
+                <a href="/providers/${provider.id}/reviews" style="text-decoration: none; color: inherit;">
                     <div class="card">
                         <img src="/Images/RecentReviews.jpg" alt="Recent Reviews" class="product-image" style="width: 100%; aspect-ratio: 1/1;">
                         <div class="product-info" style="text-align: center;">
@@ -63,6 +64,29 @@
             </div>
 
         </div>
+
+        <hr>
+        <h2>Customer Statistics</h2>
+        <table border="1" style="width: 100%; text-align: left; margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>Product Name</th>
+                    <th>Units Sold</th>
+                </tr>
+            </thead>
+            <tbody>
+                <#if salesStats?size == 0>
+                    <tr><td colspan="2">No sales yet.</td></tr>
+                <#else>
+                    <#list salesStats as stat>
+                        <tr>
+                            <td>${stat[0]}</td>
+                            <td>${stat[1]}</td>
+                        </tr>
+                    </#list>
+                </#if>
+            </tbody>
+        </table>
 
         <!-- Profile Actions -->
         <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line);">
@@ -79,5 +103,6 @@
     <footer>
         &copy; 2026 PrestoPaws
     </footer>
+
 </body>
 </html>

@@ -28,23 +28,26 @@ public class Review {
     @Column(length = 2000)
     private String comment;
 
-    @Column(length = 2000)
-    private String replyText;
+    // REMOVE THIS: private String replyText;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    // KEEP THIS:
+    @Column(length = 2000)
+    private String providerReply;
+
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "buyer_id", nullable = false)
     @JsonIgnore
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Buyer buyer;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "item_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Item item;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "provider_id", nullable = false)
     @JsonIgnore
     @ToString.Exclude
