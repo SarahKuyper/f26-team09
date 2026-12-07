@@ -72,6 +72,38 @@
         </form>
 
         <p style="margin-top: 20px;"><a href="/providers/${providerId}/items">Cancel</a></p>
+    
+    <hr>
+    <h3>Reviews for this Item</h3>
+    
+    <!-- Use the 'reviews' attribute passed from the controller -->
+    <#if reviews?size == 0>
+        <p>No reviews yet.</p>
+    <#else>
+        <#list reviews as review>
+            <div id="review-${review.id}" style="border-bottom: 1px solid #ccc; padding: 15px 0;">
+                <p><strong>${review.rating} Stars</strong> by ${review.buyer.name}</p>
+                <p>${review.comment}</p>
+                
+                <!-- Show the reply if it exists -->
+                <#if review.providerReply?? && review.providerReply?has_content>
+                    <div style="margin-left: 20px; background-color: #f9f9f9; padding: 10px; border-left: 4px solid #007bff;">
+                        <strong>Provider Reply:</strong> ${review.providerReply}
+                    </div>
+                </#if>
+
+                <!-- Show the reply form if no reply exists yet -->
+                <#if !review.providerReply?? || !review.providerReply?has_content>
+                    <!-- The action URL now matches the new @PostMapping path -->
+                    <form action="/providers/${providerId}/items/${itemId}/reviews/${review.id}/reply" method="post" style="margin-top: 10px;">
+                        <textarea name="replyText" placeholder="Write a reply..." required style="width: 100%; height: 60px;"></textarea>
+                        <button type="submit">Publish Reply</button>
+                    </form>
+                </#if>
+            </div>
+        </#list>
+    </#if>
+    
     </main>
 
     <footer>

@@ -28,8 +28,11 @@ public class Review {
     @Column(length = 2000)
     private String comment;
 
+    // REMOVE THIS: private String replyText;
+
+    // KEEP THIS:
     @Column(length = 2000)
-    private String replyText;
+    private String providerReply;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "buyer_id", nullable = false)

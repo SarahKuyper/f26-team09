@@ -3,6 +3,9 @@ package com.csc340.prestopaws.controller;
 import com.csc340.prestopaws.DTO.ItemRequest;
 import com.csc340.prestopaws.entity.Item;
 import com.csc340.prestopaws.entity.Provider;
+import com.csc340.prestopaws.entity.Review;
+import com.csc340.prestopaws.repository.ItemRepository;
+import com.csc340.prestopaws.repository.ReviewRepository;
 import com.csc340.prestopaws.service.ItemService;
 import com.csc340.prestopaws.service.ProviderService;
 import jakarta.validation.Valid;
@@ -18,10 +21,15 @@ public class ItemMvcController {
 
     private final ItemService itemService;
     private final ProviderService providerService;
+    private final ReviewRepository reviewRepository;
+    private final ItemRepository itemRepository;
 
-    public ItemMvcController(ItemService itemService, ProviderService providerService) {
+    public ItemMvcController(ItemService itemService, ProviderService providerService,
+            ReviewRepository reviewRepository, ItemRepository itemRepository) {
         this.itemService = itemService;
         this.providerService = providerService;
+        this.reviewRepository = reviewRepository;
+        this.itemRepository = itemRepository;
     }
 
     @GetMapping
@@ -46,12 +54,10 @@ public class ItemMvcController {
             model.addAttribute("message", "No provider with id " + providerId);
             return "error";
         }
-        
+
         ItemRequest itemRequest = new ItemRequest();
         itemRequest.setProviderId(providerId);
         itemRequest.setIsAvailable(true);
-        
-        // REMOVED: itemRequest.setImageUrl("/Images/NoImage.jpg");
 
         model.addAttribute("item", itemRequest);
         model.addAttribute("providerId", providerId);
@@ -71,7 +77,6 @@ public class ItemMvcController {
             return "item/form";
         }
 
-        // Enforce the default if the user manually cleared the box
         if (itemRequest.getImageUrl() == null || itemRequest.getImageUrl().trim().isEmpty()) {
             itemRequest.setImageUrl("/Images/NoImage.jpg");
         }
@@ -109,6 +114,10 @@ public class ItemMvcController {
             model.addAttribute("item", itemRequest);
             model.addAttribute("providerId", providerId);
             model.addAttribute("itemId", itemId);
+            
+            // Fetch the reviews and pass them to the template
+            model.addAttribute("reviews", reviewRepository.findByItemId(itemId)); 
+
             return "item/form";
         } catch (ResponseStatusException e) {
             model.addAttribute("message", e.getReason());
@@ -116,7 +125,7 @@ public class ItemMvcController {
         }
     }
 
-        @PostMapping("/{itemId}/edit")
+    @PostMapping("/{itemId}/edit")
     public String update(@PathVariable Long providerId, @PathVariable Long itemId,
             @Valid @ModelAttribute("item") ItemRequest itemRequest,
             BindingResult result, Model model) {
@@ -127,7 +136,9 @@ public class ItemMvcController {
             model.addAttribute("providerId", providerId);
             model.addAttribute("itemId", itemId);
             model.addAttribute("errors", result);
-            return "item/form"; // Re-use the same form template
+            // If there are errors, we need to re-add the reviews so the page doesn't break
+            model.addAttribute("reviews", reviewRepository.findByItemId(itemId)); 
+            return "item/form"; 
         }
 
         try {
@@ -137,5 +148,23 @@ public class ItemMvcController {
             model.addAttribute("message", e.getReason());
             return "error";
         }
+    }
+
+    // The correct PostMapping for submitting a reply
+    @PostMapping("/{itemId}/reviews/{reviewId}/reply")
+    public String submitReviewReply(@PathVariable Long providerId,
+                                    @PathVariable Long itemId,
+                                    @PathVariable Long reviewId,
+                                    @RequestParam String replyText) {
+
+        Review review = reviewRepository.findById(reviewId).orElseThrow();
+
+        if (review.getItem().getId().equals(itemId)) {
+            review.setProviderReply(replyText);
+            reviewRepository.save(review);
+        }
+
+        // Redirect back to the edit page, anchoring to the review
+        return "redirect:/providers/" + providerId + "/items/" + itemId + "/edit#review-" + reviewId;
     }
 }
