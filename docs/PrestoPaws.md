@@ -96,7 +96,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
   ```
 
 ### 2.2 Provider Stories
-- **US-20 — <Register and manage business profile>**  
+- **US-1 — <Register and manage business profile>**  
   _Story:_ As a provider, I want to make a business profile, so that I can sell my item(s)/inventory.  
   _Acceptance:_
   ```gherkin
@@ -107,7 +107,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
     And   I can sell my inventory
   ```
 
-- **US-21 — <See customer reviews>**  
+- **US-2 — <See customer reviews>**  
   _Story:_ As a provider, I want to view all reviews left for my shop so that I can monitor customer satisfaction and respond to feedback.  
   _Acceptance:_
   ```gherkin
@@ -118,7 +118,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
     And I should see the rating and comment for each review
   ```
 
-- **US-22 — <Respond to reviews>**  
+- **US-3 — <Respond to reviews>**  
   _Story:_ As a provider, I want to be able to make an account so that I can respond to reviews and respond accordingly  
   _Acceptance:_
   ```gherkin
@@ -128,7 +128,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
     Then  I should be able to see 'recent reviews' and respond to them
   ```
 
-- **US-23 — <Manage inventory>**  
+- **US-4 — <Manage inventory>**  
   _Story:_ As a provider, I want to update or remove items from my shop so that my inventory and pricing are always accurate.  
   _Acceptance:_
   ```gherkin
@@ -143,7 +143,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
     Then the item should no longer appear on the public shop page
   ```
 
-- **US-24 — <View store dashboard>**  
+- **US-5 — <View store dashboard>**  
   _Story:_ As a provider, I want to view a summary of my store's performance (total items, average rating) so that I can understand how my business is doing.  
   _Acceptance:_
   ```gherkin
@@ -154,7 +154,7 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
     And I should see my average review rating
   ```
 
-- **US-25 — <Update item stock>**  
+- **US-6 — <Update item stock>**  
   _Story:_ As a provider, I want to update the stock quantity of my items so that customers know if an item is available.  
   _Acceptance:_
   ```gherkin
