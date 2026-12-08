@@ -42,6 +42,12 @@ public class OrderService {
         order.setOrderDate(LocalDateTime.now());
         order.setStatus(OrderStatus.PENDING);
         order.setShippingPrice(request.getShippingPrice());
+        order.setShippingName(request.getShippingName());
+        order.setShippingEmail(request.getShippingEmail());
+        order.setShippingAddress(request.getShippingAddress());
+        order.setShippingCity(request.getShippingCity());
+        order.setShippingState(request.getShippingState());
+        order.setShippingPostalCode(request.getShippingPostalCode());
 
         double subtotal = 0.0;
         for (OrderItemRequest itemRequest : request.getOrderItems()) {
@@ -52,6 +58,12 @@ public class OrderService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Item has no price: " + itemRequest.getItemId());
             }
+            if (!Boolean.TRUE.equals(item.getIsAvailable())
+                    || item.getStockQuantity() == null
+                    || itemRequest.getQuantity() > item.getStockQuantity()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Item is unavailable or has insufficient stock: " + itemRequest.getItemId());
+            }
 
             OrderItem orderItem = new OrderItem();
             orderItem.setItem(item);
@@ -60,6 +72,11 @@ public class OrderService {
             orderItem.setQuantity(itemRequest.getQuantity());
             order.getOrderItems().add(orderItem);
             subtotal += item.getPrice() * itemRequest.getQuantity();
+            item.setStockQuantity(item.getStockQuantity() - itemRequest.getQuantity());
+            if (item.getStockQuantity() == 0) {
+                item.setIsAvailable(false);
+            }
+            itemRepository.save(item);
         }
 
         order.setSubtotal(subtotal);
@@ -81,5 +98,9 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Buyer not found");
         }
         return orderRepository.findByBuyerId(buyerId);
+    }
+
+    public boolean hasPurchasedItem(Long buyerId, Long itemId) {
+        return orderRepository.existsPurchaseByBuyerAndItem(buyerId, itemId);
     }
 }

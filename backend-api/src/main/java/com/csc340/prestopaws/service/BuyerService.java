@@ -18,7 +18,35 @@ public class BuyerService {
     }
 
     public Buyer createBuyer(Buyer buyer) {
+        buyer.setPassword(PasswordHasher.encode(buyer.getPassword()));
         return buyerRepository.save(buyer);
+    }
+
+    public Buyer updateBuyer(Buyer buyer) {
+        return buyerRepository.save(buyer);
+    }
+
+    public boolean emailExists(String email) {
+        return buyerRepository.existsByEmailIgnoreCase(email);
+    }
+
+    public boolean emailExistsForOtherBuyer(String email, Long buyerId) {
+        return buyerRepository.findByEmailIgnoreCase(email)
+                .filter(existing -> !existing.getId().equals(buyerId))
+                .isPresent();
+    }
+
+    public Buyer authenticate(String email, String password) {
+        Buyer buyer = buyerRepository.findByEmailIgnoreCase(email).orElse(null);
+        if (buyer == null || password == null || buyer.getPassword() == null
+                || !PasswordHasher.matches(password, buyer.getPassword())) {
+            return null;
+        }
+        if (!PasswordHasher.isEncoded(buyer.getPassword())) {
+            buyer.setPassword(PasswordHasher.encode(password));
+            buyerRepository.save(buyer);
+        }
+        return buyer;
     }
 
     public Buyer getBuyerById(Long id) {
