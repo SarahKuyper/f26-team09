@@ -96,73 +96,60 @@ Write each story as: **As a `<role>`, I want `<capability>`, so that `<benefit>`
   ```
 
 ### 2.2 Provider Stories
-- **US-1 — <Register and manage business profile>**  
-  _Story:_ As a provider, I want to make a business profile, so that I can sell my item(s)/inventory.  
+
+- **US-1 — Create, modify, and remove provider profile**  
+  _Story:_ As a provider, I want to create, modify, and remove my business profile, so that customers have accurate information about my business and I can sell my items.  
   _Acceptance:_
   ```gherkin
   Scenario: Successfully register a business profile
     Given I am not registered
-    When  I submit my information and create a business acount
-    Then  Customers can view my account
-    And   I can sell my inventory
-  ```
-
-- **US-2 — <See customer reviews>**  
-  _Story:_ As a provider, I want to view all reviews left for my shop so that I can monitor customer satisfaction and respond to feedback.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: View reviews for a specific item
+    When I submit my information and create a business account
+    Then customers can view my account
+    And I can manage my inventory
+  
+  Scenario: Remove a provider profile
     Given I am logged in as a provider
-    When I navigate to the reviews section of my dashboard
-    Then I should see a list of all reviews left on my items
-    And I should see the rating and comment for each review
+    When I click "Delete Profile" on my dashboard
+    Then my profile and associated access are removed from the system
   ```
 
-- **US-3 — <Respond to reviews>**  
-  _Story:_ As a provider, I want to be able to make an account so that I can respond to reviews and respond accordingly  
+- **US-2 — <Create and manage products>**
+  _Story:_ As a provider, I want to create pages that display a product, description, price, and other information, so that customers can view and purchase my items.
   _Acceptance:_
   ```gherkin
-  Scenario: <Respond to reviews>
-    Given I am registered in a business account
-    When  I log in
-    Then  I should be able to see 'recent reviews' and respond to them
-  ```
-
-- **US-4 — <Manage inventory>**  
-  _Story:_ As a provider, I want to update or remove items from my shop so that my inventory and pricing are always accurate.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Update item price
+  Scenario: Create a new service item
     Given I am logged in as a provider
-    When I submit a price change for one of my items
-    Then the item's price in the database should be updated
-    And customers should see the new price on the shop page
-  Scenario: Remove an item
-    Given I have an item listed in my shop
-    When I choose to delete the item
-    Then the item should no longer appear on the public shop page
+    When I fill out the "Publish Item" form with a name, description, price, stock, and category
+    And I submit the form
+    Then the item is saved to my inventory
+    And customers can view the new item page
   ```
 
-- **US-5 — <View store dashboard>**  
-  _Story:_ As a provider, I want to view a summary of my store's performance (total items, average rating) so that I can understand how my business is doing.  
+- **US-3 — <View customer statistics>**  
+  _Story:_ As a provider, I want to view how many of which products have sold, as well as view the most recent reviews left on products, so that I can monitor my business performance.
+  
   _Acceptance:_
   ```gherkin
-  Scenario: View store dashboard
-  Given I am logged in as a provider
-    When I go to my main dashboard
-    Then I should see the total number of items I have published
-    And I should see my average review rating
-  ```
-
-- **US-6 — <Update item stock>**  
-  _Story:_ As a provider, I want to update the stock quantity of my items so that customers know if an item is available.  
-  _Acceptance:_
-  ```gherkin
-  Scenario: Mark an item as out of stock
+  Scenario: View dashboard statistics and reviews
     Given I am logged in as a provider
-    When I set the stock quantity of an item to 0
-    Then the item should be marked as "isAvailable: false"
-    And customers should not be able to add it to their cart 
+    When I navigate to my main dashboard
+    Then I should see a table displaying the total units sold for each of my products
+    And I should see a "Recent Reviews" tab
+    When I click the "Recent Reviews" tab
+    Then I should see a list of all recent reviews left on my items
+  ```
+
+- **US-4 — <Reply to reviews>**  
+  _Story:_ As a provider, I want to click on a review to be sent to the page where the review was left, so that I can reply to the review and publish the response. 
+  _Acceptance:_
+  ```gherkin
+  Scenario: Respond to a review
+    Given I am logged in as a provider on the Recent Reviews tab
+    When I click "Reply to Review" on a specific review
+    Then I am taken to the item page where the review was left
+    When I enter a response and publish it
+    Then the response is saved to the database
+    And the reply is displayed visibly below the customer's review
   ```
 ---
 

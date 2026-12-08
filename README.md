@@ -2,9 +2,9 @@
 > Fall 2026 CSC 340-01 - Team 09
 
 ## Team Members
-> Team Member #1 Sarah Kuyper
+> Team Member #1 Sarah Kuyper (Provider)
 
-> Team Member #2 Colin Todd
+> Team Member #2 Colin Todd (Customer)
 
 ## Description 
 > PrestoPaws is an app dedicated to helping new cat owners find quality food, toys, etc. for their cats from official businesses using feedback from owners who have previously bought and used the item(s).
