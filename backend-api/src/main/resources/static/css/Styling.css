@@ -777,6 +777,37 @@ footer {
 	color: #a4262c;
 }
 
+.validation-summary {
+	margin: 1rem 0;
+	padding: 0.75rem 1rem;
+	color: #7d1d22;
+	background: #fff0ef;
+	border-left: 4px solid #a4262c;
+	border-radius: 4px;
+	font-family: Arial, sans-serif;
+}
+
+.validation-summary p {
+	margin: 0 0 0.4rem;
+}
+
+.validation-summary ul {
+	margin: 0;
+	padding-left: 1.25rem;
+}
+
+.field-error {
+	color: #a4262c;
+	font-family: Arial, sans-serif;
+	font-size: 0.85rem;
+	font-weight: 400;
+}
+
+input[aria-invalid="true"] {
+	border-color: #a4262c;
+	outline-color: #a4262c;
+}
+
 .empty-state {
 	margin-top: 2rem;
 	padding: 2rem;

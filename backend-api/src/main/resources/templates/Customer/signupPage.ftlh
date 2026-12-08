@@ -119,15 +119,28 @@
     <p class="category">Customer account</p>
     <h1 class="page-title"><#if editing>Update your profile<#else>Join the pack.</#if></h1>
     <p><#if editing>Keep your contact and shipping details up to date.<#else>Create an account to shop and review items.</#if></p>
-    <#if errorMessage??><p role="alert">${errorMessage}</p></#if>
+    <#if errorMessage??>
+      <div class="validation-summary" role="alert">
+        <p>${errorMessage}</p>
+        <ul>
+          <#list validationErrors as validationError>
+            <li>${validationError}</li>
+          </#list>
+        </ul>
+      </div>
+    </#if>
     <form action="<#if editing>/profilePage<#else>/signupPage</#if>" method="post" class="checkout-form">
       <section class="form-section">
         <h2>Account details</h2>
         <label for="name">Full name
-          <input id="name" name="name" type="text" autocomplete="name" value="${profileForm.name!}" required>
+          <input id="name" name="name" type="text" autocomplete="name" value="${profileForm.name!}" required
+            aria-invalid="<#if fieldErrors?? && fieldErrors.name??>true<#else>false</#if>">
+          <#if fieldErrors?? && fieldErrors.name??><span class="field-error">${fieldErrors.name}</span></#if>
         </label>
         <label for="email">Email address
-          <input id="email" name="email" type="email" autocomplete="email" value="${profileForm.email!}" required>
+          <input id="email" name="email" type="email" autocomplete="email" value="${profileForm.email!}" required
+            aria-invalid="<#if fieldErrors?? && fieldErrors.email??>true<#else>false</#if>">
+          <#if fieldErrors?? && fieldErrors.email??><span class="field-error">${fieldErrors.email}</span></#if>
         </label>
         <label for="phoneNumber">Phone number
           <input id="phoneNumber" name="phoneNumber" type="tel" autocomplete="tel" value="${profileForm.phoneNumber!}">
@@ -154,10 +167,15 @@
         <section class="form-section">
           <h2>Password</h2>
           <label for="password">Password
-            <input id="password" name="password" type="password" autocomplete="new-password" required>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required
+              aria-invalid="<#if fieldErrors?? && fieldErrors.password??>true<#else>false</#if>">
+            <#if fieldErrors?? && fieldErrors.password??><span class="field-error">${fieldErrors.password}</span></#if>
           </label>
           <label for="confirmPassword">Confirm password
-            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required>
+            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password"
+              minlength="8" required
+              aria-invalid="<#if fieldErrors?? && fieldErrors.confirmPassword??>true<#else>false</#if>">
+            <#if fieldErrors?? && fieldErrors.confirmPassword??><span class="field-error">${fieldErrors.confirmPassword}</span></#if>
           </label>
         </section>
       </#if>

@@ -22,6 +22,7 @@ import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,12 +65,12 @@ public class CustomerMvcController {
         } else if (!form.getPassword().equals(form.getConfirmPassword())) {
             result.rejectValue("confirmPassword", "mismatch", "Passwords do not match.");
         }
-        if (buyerService.emailExists(form.getEmail())) {
+        if (result.getFieldErrors("email").isEmpty() && buyerService.emailExists(form.getEmail())) {
             result.rejectValue("email", "duplicate", "An account already uses this email.");
         }
         if (result.hasErrors()) {
             model.addAttribute("editing", false);
-            model.addAttribute("errorMessage", "Correct the highlighted account details and try again.");
+            addValidationErrors(result, model);
             return "Customer/signupPage";
         }
 
@@ -127,13 +128,14 @@ public class CustomerMvcController {
         if (buyer == null) {
             return "redirect:/loginPage?next=%2FprofilePage";
         }
-        if (buyerService.emailExistsForOtherBuyer(form.getEmail(), buyer.getId())) {
+        if (result.getFieldErrors("email").isEmpty()
+                && buyerService.emailExistsForOtherBuyer(form.getEmail(), buyer.getId())) {
             result.rejectValue("email", "duplicate", "An account already uses this email.");
         }
         if (result.hasErrors()) {
             model.addAttribute("buyer", buyer);
             model.addAttribute("editing", true);
-            model.addAttribute("errorMessage", "Correct the highlighted account details and try again.");
+            addValidationErrors(result, model);
             return "Customer/profilePage";
         }
 
@@ -283,6 +285,21 @@ public class CustomerMvcController {
         model.addAttribute("subtotal", subtotal);
         model.addAttribute("cartCount", lines.stream().mapToInt(CartLine::getQuantity).sum());
         model.addAttribute("buyer", currentBuyer(session));
+    }
+
+    private void addValidationErrors(BindingResult result, Model model) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (FieldError error : result.getFieldErrors()) {
+            fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
+        List<String> validationErrors = result.getAllErrors().stream()
+                .map(error -> error.getDefaultMessage())
+                .filter(message -> message != null && !message.isBlank())
+                .distinct()
+                .toList();
+        model.addAttribute("fieldErrors", fieldErrors);
+        model.addAttribute("validationErrors", validationErrors);
+        model.addAttribute("errorMessage", "Please correct these account details:");
     }
 
     private void populateCheckoutModel(HttpSession session, Model model) {

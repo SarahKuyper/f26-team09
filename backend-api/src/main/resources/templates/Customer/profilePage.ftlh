@@ -20,15 +20,28 @@
     <p class="category">Customer account</p>
     <h1 class="page-title">My profile</h1>
     <#if profileUpdated?? && profileUpdated><p class="success-message" role="status">Your profile was updated.</p></#if>
-    <#if errorMessage??><p class="error-message" role="alert">${errorMessage}</p></#if>
+    <#if errorMessage??>
+      <div class="validation-summary" role="alert">
+        <p>${errorMessage}</p>
+        <ul>
+          <#list validationErrors as validationError>
+            <li>${validationError}</li>
+          </#list>
+        </ul>
+      </div>
+    </#if>
     <form action="/profilePage" method="post" class="checkout-form profile-form">
       <section class="form-section">
         <h2>Account details</h2>
         <label for="name">Full name
-          <input id="name" name="name" type="text" autocomplete="name" value="${profileForm.name!}" required>
+          <input id="name" name="name" type="text" autocomplete="name" value="${profileForm.name!}" required
+            aria-invalid="<#if fieldErrors?? && fieldErrors.name??>true<#else>false</#if>">
+          <#if fieldErrors?? && fieldErrors.name??><span class="field-error">${fieldErrors.name}</span></#if>
         </label>
         <label for="email">Email address
-          <input id="email" name="email" type="email" autocomplete="email" value="${profileForm.email!}" required>
+          <input id="email" name="email" type="email" autocomplete="email" value="${profileForm.email!}" required
+            aria-invalid="<#if fieldErrors?? && fieldErrors.email??>true<#else>false</#if>">
+          <#if fieldErrors?? && fieldErrors.email??><span class="field-error">${fieldErrors.email}</span></#if>
         </label>
         <label for="phoneNumber">Phone number
           <input id="phoneNumber" name="phoneNumber" type="tel" autocomplete="tel" value="${profileForm.phoneNumber!}">
