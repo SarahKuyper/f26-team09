@@ -1,22 +1,27 @@
 package com.csc340.prestopaws.controller;
 
+import com.csc340.prestopaws.DTO.ProviderSignupForm;
 import com.csc340.prestopaws.entity.Provider;
 import com.csc340.prestopaws.entity.Review;
 import com.csc340.prestopaws.repository.OrderRepository;
 import com.csc340.prestopaws.repository.ReviewRepository;
 import com.csc340.prestopaws.service.ProviderService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.util.List; // <-- Make sure this import is here!
+import java.util.List;
 
 @Controller
 @RequestMapping("/providers")
 public class ProviderMvcController {
+
+    static final String PROVIDER_SESSION_KEY = "providerId";
 
     private final ProviderService providerService;
     private final OrderRepository orderRepository;
@@ -30,41 +35,105 @@ public class ProviderMvcController {
     }
 
     @GetMapping("/new")
-    public String createForm(Model model) {
-        model.addAttribute("provider", new Provider());
-        model.addAttribute("editing", false);
-        return "provider/form";
+    public String createForm() {
+        return "redirect:/providers/signup";
+    }
+
+    @GetMapping("/signup")
+    public String signupForm(Model model) {
+        model.addAttribute("providerForm", new ProviderSignupForm());
+        return "Provider/signup";
+    }
+
+    @PostMapping("/signup")
+    public String signup(@Valid @ModelAttribute("providerForm") ProviderSignupForm form,
+            BindingResult result, HttpSession session, Model model) {
+        if (form.getPassword() != null && !form.getPassword().equals(form.getConfirmPassword())) {
+            result.rejectValue("confirmPassword", "mismatch", "Passwords do not match.");
+        }
+        if (result.getFieldErrors("email").isEmpty() && providerService.emailExists(form.getEmail())) {
+            result.rejectValue("email", "duplicate", "An account already uses this email.");
+        }
+        if (result.hasErrors()) {
+            model.addAttribute("errors", result);
+            return "Provider/signup";
+        }
+
+        Provider provider = new Provider();
+        provider.setName(form.getName().trim());
+        provider.setEmail(form.getEmail().trim());
+        provider.setPassword(form.getPassword());
+        try {
+            Provider savedProvider = providerService.createProvider(provider);
+            session.setAttribute(PROVIDER_SESSION_KEY, savedProvider.getId());
+            return "redirect:/providers/" + savedProvider.getId();
+        } catch (ResponseStatusException exception) {
+            if (exception.getStatusCode().value() != HttpStatus.CONFLICT.value()) {
+                throw exception;
+            }
+            result.rejectValue("email", "duplicate", "An account already uses this email.");
+            model.addAttribute("errors", result);
+            return "Provider/signup";
+        }
+    }
+
+    @GetMapping("/login")
+    public String loginForm() {
+        return "Provider/login";
+    }
+
+    @PostMapping("/login")
+    public String login(@RequestParam String email, @RequestParam String password,
+            HttpSession session, Model model) {
+        Provider provider = providerService.authenticate(email.trim(), password);
+        if (provider == null) {
+            model.addAttribute("errorMessage", "Email or password is incorrect.");
+            return "Provider/login";
+        }
+        session.setAttribute(PROVIDER_SESSION_KEY, provider.getId());
+        return "redirect:/providers/" + provider.getId();
+    }
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session) {
+        session.removeAttribute(PROVIDER_SESSION_KEY);
+        return "redirect:/homePage";
+    }
+
+    private boolean ownsProvider(Long id, HttpSession session) {
+        Object providerId = session.getAttribute(PROVIDER_SESSION_KEY);
+        return providerId instanceof Long && providerId.equals(id);
     }
 
     @PostMapping
     public String create(@Valid @ModelAttribute("provider") Provider provider,
-            BindingResult result, Model model) {
+            BindingResult result, HttpSession session, Model model) {
         if (result.hasErrors()) {
             model.addAttribute("editing", false);
             model.addAttribute("errors", result);
-            return "provider/form";
+            return "Provider/form";
         }
         Provider saved = providerService.createProvider(provider);
+        session.setAttribute(PROVIDER_SESSION_KEY, saved.getId());
         return "redirect:/providers/" + saved.getId();
     }
 
-    // MERGED METHOD: This now handles the profile and the statistics
     @GetMapping("/{id}")
-    public String viewProfile(@PathVariable Long id, Model model) {
+    public String viewProfile(@PathVariable Long id, HttpSession session, Model model) {
+        if (!ownsProvider(id, session)) {
+            return "redirect:/providers/login";
+        }
         try {
-            // 1. Fetch the provider
             Provider provider = providerService.getProviderById(id);
             model.addAttribute("provider", provider);
 
-            // 2. Fetch the statistics
             List<Object[]> salesStats = orderRepository.findSalesStatsByProviderId(id);
             List<Review> recentReviews = reviewRepository.findRecentReviewsByProviderId(id);
 
-            // 3. Add them to the model
             model.addAttribute("salesStats", salesStats);
             model.addAttribute("recentReviews", recentReviews);
 
-            return "provider/profile";
+            return "Provider/profile";
         } catch (ResponseStatusException e) {
             model.addAttribute("message", "No provider with id " + id);
             return "error";
@@ -72,11 +141,14 @@ public class ProviderMvcController {
     }
 
     @GetMapping("/{id}/edit")
-    public String editForm(@PathVariable Long id, Model model) {
+    public String editForm(@PathVariable Long id, HttpSession session, Model model) {
+        if (!ownsProvider(id, session)) {
+            return "redirect:/providers/login";
+        }
         try {
             model.addAttribute("provider", providerService.getProviderById(id));
             model.addAttribute("editing", true);
-            return "provider/form";
+            return "Provider/form";
         } catch (ResponseStatusException e) {
             model.addAttribute("message", "No provider with id " + id);
             return "error";
@@ -86,7 +158,10 @@ public class ProviderMvcController {
     @PostMapping("/{id}")
     public String update(@PathVariable Long id,
             @ModelAttribute("provider") Provider provider,
-            BindingResult result, Model model) {
+            BindingResult result, HttpSession session, Model model) {
+        if (!ownsProvider(id, session)) {
+            return "redirect:/providers/login";
+        }
 
         // Manual validation for name and email only
         if (provider.getName() == null || provider.getName().isBlank()) {
@@ -102,7 +177,7 @@ public class ProviderMvcController {
             provider.setId(id);
             model.addAttribute("editing", true);
             model.addAttribute("errors", result);
-            return "provider/form";
+            return "Provider/form";
         }
 
         try {
@@ -115,29 +190,36 @@ public class ProviderMvcController {
     }
 
     @PostMapping("/{id}/delete")
-    public String delete(@PathVariable Long id) {
+    public String delete(@PathVariable Long id, HttpSession session) {
+        if (!ownsProvider(id, session)) {
+            return "redirect:/providers/login";
+        }
         try {
             providerService.deleteProvider(id);
+            session.removeAttribute(PROVIDER_SESSION_KEY);
         } catch (ResponseStatusException e) {
             System.err.println("Delete provider " + id + " failed: " + e.getReason());
         }
-        return "redirect:/";
+        return "redirect:/homePage";
     }
 
     @GetMapping("/{id}/reviews")
-    public String viewReviews(@PathVariable Long id, Model model) {
+    public String viewReviews(@PathVariable Long id, HttpSession session, Model model) {
+        if (!ownsProvider(id, session)) {
+            return "redirect:/providers/login";
+        }
         try {
             Provider provider = providerService.getProviderById(id);
             model.addAttribute("provider", provider);
 
-            // Fetch just the reviews for this page
             List<Review> recentReviews = reviewRepository.findRecentReviewsByProviderId(id);
             model.addAttribute("recentReviews", recentReviews);
 
-            return "provider/reviews";
+            return "Provider/reviews";
         } catch (ResponseStatusException e) {
             model.addAttribute("message", "No provider with id " + id);
             return "error";
         }
     }
+
 }

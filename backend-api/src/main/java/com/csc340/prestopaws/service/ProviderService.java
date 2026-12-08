@@ -1,17 +1,13 @@
 package com.csc340.prestopaws.service;
 
-import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import java.util.List;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
-import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-// Project-specific:
-import com.csc340.prestopaws.entity.Item;
 import com.csc340.prestopaws.entity.Provider;
-import com.csc340.prestopaws.repository.ItemRepository;
 import com.csc340.prestopaws.repository.ProviderRepository;
-import com.csc340.prestopaws.DTO.ItemRequest;
 
 @Service
 public class ProviderService {
@@ -22,7 +18,32 @@ public class ProviderService {
     }
 
     public Provider createProvider(Provider provider) {
+        if (emailExists(provider.getEmail())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account already uses this email.");
+        }
+        provider.setEmail(provider.getEmail().trim());
+        provider.setPassword(PasswordHasher.encode(provider.getPassword()));
         return providerRepository.save(provider);
+    }
+
+    public boolean emailExists(String email) {
+        return email != null && providerRepository.existsByEmailIgnoreCase(email.trim());
+    }
+
+    public Provider authenticate(String email, String password) {
+        if (email == null || password == null) {
+            return null;
+        }
+        Provider provider = providerRepository.findByEmailIgnoreCase(email.trim()).orElse(null);
+        if (provider == null || provider.getPassword() == null
+                || !PasswordHasher.matches(password, provider.getPassword())) {
+            return null;
+        }
+        if (!PasswordHasher.isEncoded(provider.getPassword())) {
+            provider.setPassword(PasswordHasher.encode(password));
+            providerRepository.save(provider);
+        }
+        return provider;
     }
 
     public Provider getProviderById(Long id) {
@@ -38,9 +59,8 @@ public class ProviderService {
         Provider existing = getProviderById(id);
         existing.setName(updated.getName());
         existing.setEmail(updated.getEmail());
-        // Only update password if a new one was provided
         if (updated.getPassword() != null && !updated.getPassword().isBlank()) {
-            existing.setPassword(updated.getPassword());
+            existing.setPassword(PasswordHasher.encode(updated.getPassword()));
         }
         return providerRepository.save(existing);
     }

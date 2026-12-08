@@ -8,6 +8,7 @@ import com.csc340.prestopaws.repository.ItemRepository;
 import com.csc340.prestopaws.repository.ReviewRepository;
 import com.csc340.prestopaws.service.ItemService;
 import com.csc340.prestopaws.service.ProviderService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,8 +33,16 @@ public class ItemMvcController {
         this.itemRepository = itemRepository;
     }
 
+    private boolean ownsProvider(Long providerId, HttpSession session) {
+        Object signedInProviderId = session.getAttribute(ProviderMvcController.PROVIDER_SESSION_KEY);
+        return signedInProviderId instanceof Long && signedInProviderId.equals(providerId);
+    }
+
     @GetMapping
-    public String list(@PathVariable Long providerId, Model model) {
+    public String list(@PathVariable Long providerId, HttpSession session, Model model) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
         Provider provider;
         try {
             provider = providerService.getProviderById(providerId);
@@ -47,7 +56,10 @@ public class ItemMvcController {
     }
 
     @GetMapping("/new")
-    public String createForm(@PathVariable Long providerId, Model model) {
+    public String createForm(@PathVariable Long providerId, HttpSession session, Model model) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
         try {
             providerService.getProviderById(providerId);
         } catch (ResponseStatusException e) {
@@ -67,7 +79,10 @@ public class ItemMvcController {
     @PostMapping
     public String create(@PathVariable Long providerId,
             @Valid @ModelAttribute("item") ItemRequest itemRequest,
-            BindingResult result, Model model) {
+            BindingResult result, HttpSession session, Model model) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
 
         itemRequest.setProviderId(providerId);
 
@@ -91,7 +106,11 @@ public class ItemMvcController {
     }
 
     @GetMapping("/{itemId}/edit")
-    public String editForm(@PathVariable Long providerId, @PathVariable Long itemId, Model model) {
+    public String editForm(@PathVariable Long providerId, @PathVariable Long itemId,
+            HttpSession session, Model model) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
         try {
             Provider provider = providerService.getProviderById(providerId);
             Item item = itemService.getItemById(itemId);
@@ -128,7 +147,10 @@ public class ItemMvcController {
     @PostMapping("/{itemId}/edit")
     public String update(@PathVariable Long providerId, @PathVariable Long itemId,
             @Valid @ModelAttribute("item") ItemRequest itemRequest,
-            BindingResult result, Model model) {
+            BindingResult result, HttpSession session, Model model) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
 
         itemRequest.setProviderId(providerId);
 
@@ -155,7 +177,11 @@ public class ItemMvcController {
     public String submitReviewReply(@PathVariable Long providerId,
                                     @PathVariable Long itemId,
                                     @PathVariable Long reviewId,
-                                    @RequestParam String replyText) {
+                                    @RequestParam String replyText,
+                                    HttpSession session) {
+        if (!ownsProvider(providerId, session)) {
+            return "redirect:/providers/login";
+        }
 
         Review review = reviewRepository.findById(reviewId).orElseThrow();
 

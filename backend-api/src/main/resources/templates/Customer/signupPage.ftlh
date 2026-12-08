@@ -182,7 +182,8 @@
       <button class="button" type="submit"><#if editing>Save profile<#else>Create account</#if></button>
     </form>
     <#if !editing>
-      <p>Are you a provider? <a class="text-link" href="/providers/new">Create a provider profile</a></p>
+      <p>Are you a provider? <a class="text-link" href="/providers/login">Provider log in</a> or
+        <a class="text-link" href="/providers/signup">create an account</a>.</p>
     </#if>
     <p><a href="/homePage">Back to shop</a></p>
   </main>

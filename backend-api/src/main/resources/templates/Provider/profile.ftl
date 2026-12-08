@@ -95,6 +95,9 @@
             <form action="/providers/${provider.id}/delete" method="post" style="display: inline-block;" onsubmit="return confirm('Delete this provider profile?');">
                 <button type="submit" class="button" style="width: auto; background-color: #e67d63; color: white; border: none;">Delete Profile</button>
             </form>
+            <form action="/providers/logout" method="post" style="display: inline-block;">
+                <button type="submit" class="button" style="width: auto;">Log out</button>
+            </form>
         </div>
 
         <p style="margin-top: 2rem;"><a href="/">Back to home</a></p>
