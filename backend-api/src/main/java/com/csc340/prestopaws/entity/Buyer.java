@@ -34,6 +34,12 @@ public class Buyer {
     @JsonIgnore
     private String password;
 
+    private String phoneNumber;
+    private String shippingAddress;
+    private String shippingCity;
+    private String shippingState;
+    private String shippingPostalCode;
+
     @OneToMany(mappedBy = "buyer")
     @JsonIgnore
     @ToString.Exclude

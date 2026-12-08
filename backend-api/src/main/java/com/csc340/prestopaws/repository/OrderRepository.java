@@ -4,7 +4,13 @@ import com.csc340.prestopaws.entity.Order;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByBuyerId(Long buyerId);
+
+    @Query("select case when count(oi) > 0 then true else false end from OrderItem oi "
+            + "where oi.order.buyer.id = :buyerId and oi.item.id = :itemId")
+    boolean existsPurchaseByBuyerAndItem(@Param("buyerId") Long buyerId, @Param("itemId") Long itemId);
 }

@@ -22,4 +22,11 @@ public class OrderRequest {
 
     @NotEmpty
     private List<@Valid OrderItemRequest> orderItems;
+
+    private String shippingName;
+    private String shippingEmail;
+    private String shippingAddress;
+    private String shippingCity;
+    private String shippingState;
+    private String shippingPostalCode;
 }

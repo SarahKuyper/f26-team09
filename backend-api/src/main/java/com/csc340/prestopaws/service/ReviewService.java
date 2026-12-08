@@ -7,6 +7,7 @@ import com.csc340.prestopaws.entity.Provider;
 import com.csc340.prestopaws.entity.Review;
 import com.csc340.prestopaws.repository.BuyerRepository;
 import com.csc340.prestopaws.repository.ItemRepository;
+import com.csc340.prestopaws.repository.OrderRepository;
 import com.csc340.prestopaws.repository.ProviderRepository;
 import com.csc340.prestopaws.repository.ReviewRepository;
 import org.springframework.http.HttpStatus;
@@ -22,13 +23,16 @@ public class ReviewService {
     private final ReviewRepository reviewRepository;
     private final BuyerRepository buyerRepository;
     private final ItemRepository itemRepository;
+    private final OrderRepository orderRepository;
     private final ProviderRepository providerRepository;
 
     public ReviewService(ReviewRepository reviewRepository, BuyerRepository buyerRepository,
-                        ItemRepository itemRepository, ProviderRepository providerRepository) {
+                        ItemRepository itemRepository, OrderRepository orderRepository,
+                        ProviderRepository providerRepository) {
         this.reviewRepository = reviewRepository;
         this.buyerRepository = buyerRepository;
         this.itemRepository = itemRepository;
+        this.orderRepository = orderRepository;
         this.providerRepository = providerRepository;
     }
 
@@ -38,6 +42,10 @@ public class ReviewService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Buyer not found"));
         Item item = itemRepository.findById(request.getItemId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Item not found"));
+        if (!orderRepository.existsPurchaseByBuyerAndItem(buyer.getId(), item.getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Only customers who purchased this item may review it");
+        }
         Provider provider = item.getProvider();
 
         Review review = new Review();

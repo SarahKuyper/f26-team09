@@ -36,6 +36,13 @@ public class Order {
     @PositiveOrZero
     private Double total;
 
+    private String shippingName;
+    private String shippingEmail;
+    private String shippingAddress;
+    private String shippingCity;
+    private String shippingState;
+    private String shippingPostalCode;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "buyer_id", nullable = false)
     @JsonIgnore
