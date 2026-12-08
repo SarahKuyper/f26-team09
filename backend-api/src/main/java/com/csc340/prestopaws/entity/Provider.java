@@ -39,7 +39,7 @@ public class Provider {
     @EqualsAndHashCode.Exclude
     private List<Item> items = new ArrayList<>();
 
-    @OneToMany(mappedBy = "provider")
+    @OneToMany(mappedBy = "provider", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     @ToString.Exclude
     @EqualsAndHashCode.Exclude

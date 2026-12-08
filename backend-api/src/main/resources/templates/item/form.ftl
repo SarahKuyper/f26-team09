@@ -14,9 +14,14 @@
     </header>
 
     <main>
-        <h2>Create a new item</h2>
+        <h2><#if itemId??>Edit Item<#else>Create a new item</#if></h2>
 
-        <form action="/providers/${providerId}/items" method="post">
+        <!-- If itemId exists, we are editing. Otherwise, we are creating. -->
+        <#if itemId??>
+            <form action="/providers/${providerId}/items/${itemId}/edit" method="post">
+        <#else>
+            <form action="/providers/${providerId}/items" method="post">
+        </#if>
 
             <div>
                 <label>Name:</label><br>
@@ -46,12 +51,18 @@
 
             <div>
                 <label>Category:</label><br>
-                <input type="text" name="category" value="${item.category!}" />
+                <select name="category">
+                    <option value="Food and Treats" <#if item.category! == "Food and Treats">selected</#if>>Food and Treats</option>
+                    <option value="Health and Hygiene" <#if item.category! == "Health and Hygiene">selected</#if>>Health and Hygiene</option>
+                    <option value="Toys and Enrichment" <#if item.category! == "Toys and Enrichment">selected</#if>>Toys and Enrichment</option>
+                    <option value="Feeding and Watering" <#if item.category! == "Feeding and Watering">selected</#if>>Feeding and Watering</option>
+                </select>
             </div>
 
             <div>
                 <label>Image URL:</label><br>
-                <input type="text" name="imageUrl" value="${item.imageUrl!}" />
+                <input type="text" name="imageUrl" value="${item.imageUrl!}" placeholder="e.g. /Images/item1.webp" />
+                <small style="color: #697581;">Use one of the prototype paths like /Images/item1.webp</small>
             </div>
 
             <div>
@@ -62,7 +73,7 @@
                 </label>
             </div>
 
-            <button type="submit" class="button">Create item</button>
+            <button type="submit" class="button"><#if itemId??>Save Changes<#else>Create item</#if></button>
         </form>
 
         <p style="margin-top: 20px;"><a href="/providers/${providerId}/items">Back to items</a></p>
