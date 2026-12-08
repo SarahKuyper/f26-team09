@@ -181,6 +181,9 @@
       </#if>
       <button class="button" type="submit"><#if editing>Save profile<#else>Create account</#if></button>
     </form>
+    <#if !editing>
+      <p>Are you a provider? <a class="text-link" href="/providers/new">Create a provider profile</a></p>
+    </#if>
     <p><a href="/homePage">Back to shop</a></p>
   </main>
   <footer class="site-footer">© 2026 PrestoPaws. Made for cats. Chosen by people who adore them.</footer>

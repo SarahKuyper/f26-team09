@@ -55,17 +55,16 @@
           </section>
           <section class="form-section">
             <h2>Demo payment</h2>
-            <p>This noncommercial demo does not accept or process payment credentials. Do not enter card details.</p>
-            <label for="paymentMethod">Payment option (demo only)
+            <label for="paymentMethod">Payment option
               <select id="paymentMethod" name="paymentMethod" required>
-                <option value="">Choose a demo option</option>
+                <option value="">Choose an option</option>
                 <option value="DEMO_CARD">Simulated card payment</option>
                 <option value="DEMO_WALLET">Simulated digital wallet</option>
               </select>
             </label>
             <label class="confirmation-check">
               <input type="checkbox" name="demoPaymentConfirmed" value="true" required>
-              I understand this is a demo and no payment will be taken.
+              I understand this is just a noncommercial project and no payment will be taken!!
             </label>
           </section>
           <button class="button" type="submit">Place demo order</button>

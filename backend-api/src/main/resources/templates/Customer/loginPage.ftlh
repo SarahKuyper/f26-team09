@@ -130,6 +130,7 @@
       </label>
       <button class="button" type="submit">Log in</button>
     </form>
+    <p>Are you a provider? <a class="text-link" href="/providers/new">Create a provider profile</a></p>
     <p><a href="/homePage">Back to shop</a></p>
   </main>
   <footer class="site-footer">© 2026 PrestoPaws. Made for cats. Chosen by people who adore them.</footer>
