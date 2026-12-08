@@ -35,7 +35,7 @@ The repository is structured to cleanly separate backend logic, frontend views, 
 
 ### 1. Customer (Colin Todd):
 1. **Create/modify customer profile** - App will provide a button which leads to a profile setup page.
-2. **View available items** - App will display a list of items that can be purchased, as well as their ratings/reviews.
+2. **View available items** - App will display a list of items that can be purchased. They can be searched for and filtered, and items will have info as well as their ratings/reviews displayed.
 3. **Purchase items** - User can input payment/shipping info and purchase listed items.
 4. **Create reviews** - User can leave a review and a rating for items purchased.
 
