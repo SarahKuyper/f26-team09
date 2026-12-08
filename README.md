@@ -11,7 +11,7 @@
 > The motivation for this app is to help cat owners maintain and care for their cats.
 
 ### Technical Implementation Summary
-PrestoPaws is implemented as a full-stack Java web application using **Spring Boot**.
+PrestoPaws is implemented as a full-stack Java web application using **Spring Boot**. 
 * **Backend:** Java, Spring Boot, Spring Data JPA (for database interactions).
 * **Frontend:** Thymeleaf (server-side HTML templating) and custom CSS.
 * **Database:** Relational database mapped via JPA Entities (Provider, Item, Review, Order).
