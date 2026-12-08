@@ -67,4 +67,17 @@
 
 ### Performance Requirements
 
+- Pages and product lists should load within 2–3 seconds under normal traffic.
+- Search and filtering results should update within 1–2 seconds.
+- Profile creation, updates, purchases, reviews, and provider responses should complete within 3 seconds.
+- Sales statistics and recent reviews should refresh promptly after a purchase or review is submitted.
+- The app should remain responsive for multiple concurrent users browsing items or managing profiles.
+
 ### Usability Requirements
+
+- Customers and providers should be able to complete common actions through clear buttons and concise forms.
+- Navigation should provide obvious access to profiles, items, purchases, reviews, sales statistics, and provider responses.
+- Search and filter controls should be easy to identify and use, with clear labels and visible results.
+- Forms should include helpful labels, validation messages, and confirmation after successful submission or editing.
+- Item pages should clearly present descriptions, prices, availability, ratings, and reviews.
+- The interface should be consistent and understandable on common desktop and mobile screen sizes.
